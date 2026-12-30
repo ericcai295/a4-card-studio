@@ -814,7 +814,7 @@ function wrap(text,width,one){
  }
  return lines;
 }
-// Use the same line advance and top anchor as the portrait template.
+// Center the visible model glyphs in the capsule, independent of the font line gap.
 function fitted(text,x,y,w,h,size,min,style,color,center,one,what){
  if(!text.trim())return;
  let lines,step,ok=false;
@@ -825,10 +825,10 @@ function fitted(text,x,y,w,h,size,min,style,color,center,one,what){
  if(!ok){issues.push(what+' 字数过多，请精简文字或调小字号');step=Math.min(step,h/lines.length)}
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  ctx.fillStyle=color;
- let yy=y+Math.floor((h-step*lines.length)/2);
+ let yy=y+(h-step*(lines.length-1))/2;
  for(const line of lines){
    let m=ctx.measureText(line);
-   ctx.fillText(line,Math.round(x+(center?(w-Math.min(w,m.width))/2:0)),yy+m.actualBoundingBoxAscent,w);yy+=step;
+   ctx.fillText(line,Math.round(x+(center?(w-Math.min(w,m.width))/2:0)),Math.round(yy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2),w);yy+=step;
  }
  ctx.restore();
 }
@@ -990,7 +990,7 @@ function drawItem(o){
  if(kind==='model'){
    capsule(x,y,w,h,false,t.green);
    let k=w/1130;
-   fitted(d.model,x+48*k,y+102*k,1032*k,276*k,Math.round(t.title*k),Math.max(12,Math.round(42*k)),'heavy',t.headline,true,true,'型号');
+   fitted(d.model,x+48*k,y+(h-276*k)/2,1032*k,276*k,Math.round(t.title*k),Math.max(12,Math.round(42*k)),'heavy',t.headline,true,true,'型号');
  }else if(kind==='badge'||kind==='text'){
    if(kind==='badge'){
     let im=getImage(o.src),k=Math.min(w/im.width,w*1.07/im.height);
